@@ -46,13 +46,13 @@ impl std::error::Error for QueryError {}
 #[derive(Debug, Clone)]
 pub struct Needle {
     pub lower: String,
-    finder: Finder<'static>,
+    finder: Box<Finder<'static>>,
 }
 
 impl Needle {
     pub fn new(text: &str) -> Self {
         let lower = text.to_ascii_lowercase();
-        let finder = Finder::new(lower.as_bytes()).into_owned();
+        let finder = Box::new(Finder::new(lower.as_bytes()).into_owned());
         Self { lower, finder }
     }
 
@@ -102,7 +102,9 @@ impl Test {
             Test::NotEqual(wanted) => canonical(value) != *wanted,
             Test::Contains(needle) => needle.found_in(value),
             Test::Glob(pieces) => glob_matches(pieces, &value.to_ascii_lowercase()),
-            Test::Compare(order, wanted) => compare(value, wanted).is_some_and(|o| order.accepts(o)),
+            Test::Compare(order, wanted) => {
+                compare(value, wanted).is_some_and(|o| order.accepts(o))
+            }
         }
     }
 }
@@ -232,10 +234,12 @@ impl Expr {
     pub fn time_bounds(&self) -> (i64, i64) {
         match self {
             Expr::Time(TimeTest::Within(from, to)) => (*from, *to),
-            Expr::And(items) => items.iter().map(Expr::time_bounds).fold(
-                (i64::MIN, i64::MAX),
-                |(from, to), (next_from, next_to)| (from.max(next_from), to.min(next_to)),
-            ),
+            Expr::And(items) => items
+                .iter()
+                .map(Expr::time_bounds)
+                .fold((i64::MIN, i64::MAX), |(from, to), (next_from, next_to)| {
+                    (from.max(next_from), to.min(next_to))
+                }),
             _ => (i64::MIN, i64::MAX),
         }
     }
@@ -447,7 +451,8 @@ impl Parser {
 
     fn unary(&mut self) -> Result<Expr, QueryError> {
         let Some(token) = self.peek().cloned() else {
-            let message = if self.pos == 0 { "a term is missing" } else { "a term is missing after this" };
+            let message =
+                if self.pos == 0 { "a term is missing" } else { "a term is missing after this" };
             let start = self.tokens.last().map_or(0, |last| last.start);
             return Err(QueryError::new(message, start, self.end));
         };
@@ -463,14 +468,22 @@ impl Parser {
                 if text == "*" && !quoted {
                     Expr::All
                 } else if text.is_empty() {
-                    return Err(QueryError::new("empty text matches nothing useful", token.start, token.end));
+                    return Err(QueryError::new(
+                        "empty text matches nothing useful",
+                        token.start,
+                        token.end,
+                    ));
                 } else {
                     Expr::Text(Needle::new(text))
                 }
             }
             Kind::Compare { .. } => comparison(&token, self.clock)?,
             Kind::And | Kind::Or | Kind::Close => {
-                return Err(QueryError::new("a term is missing before this", token.start, token.end));
+                return Err(QueryError::new(
+                    "a term is missing before this",
+                    token.start,
+                    token.end,
+                ));
             }
         };
         self.depth -= 1;
@@ -508,7 +521,11 @@ fn comparison(token: &Token, clock: Clock) -> Result<Expr, QueryError> {
         "time" => time_test(*op, value, clock).map_err(fail),
         "re" => {
             if !matches!(op, Op::Equal) {
-                return Err(QueryError::new("write a pattern as re:\"...\"", token.start, token.end));
+                return Err(QueryError::new(
+                    "write a pattern as re:\"...\"",
+                    token.start,
+                    token.end,
+                ));
             }
             let built = RegexBuilder::new(value).case_insensitive(true).size_limit(4 << 20).build();
             built.map(Expr::Pattern).map_err(|error| fail(regex_message(&error)))
@@ -724,8 +741,9 @@ mod tests {
     fn random_queries_never_panic() {
         let mut rng = fastrand::Rng::with_seed(5);
         let pieces = [
-            "a", "é", "\"", "\\", "(", ")", "-", "!", " ", ":", "=", "~", "<", ">", "*", "AND", "OR",
-            "NOT", "time", "level", "re", "now-", "end", "5m", "2026-01", "@line", "::", "//", "🪵",
+            "a", "é", "\"", "\\", "(", ")", "-", "!", " ", ":", "=", "~", "<", ">", "*", "AND",
+            "OR", "NOT", "time", "level", "re", "now-", "end", "5m", "2026-01", "@line", "::",
+            "//", "🪵",
         ];
         for _ in 0..80_000 {
             let text: String =

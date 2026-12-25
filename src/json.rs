@@ -244,7 +244,11 @@ mod tests {
     fn flattens_nested_objects_and_keeps_arrays_verbatim() {
         let found = pairs(r#"{"a":1,"b":{"c":"x","d":{}},"e":[1, {"z":2}],"f":null,"g":-1.50e3}"#);
         let expected = [
-            ("a", "1"), ("b.c", "x"), ("b.d", "{}"), ("e", r#"[1, {"z":2}]"#), ("f", "null"),
+            ("a", "1"),
+            ("b.c", "x"),
+            ("b.d", "{}"),
+            ("e", r#"[1, {"z":2}]"#),
+            ("f", "null"),
             ("g", "-1.50e3"),
         ];
         let expected: Vec<_> =
@@ -266,9 +270,22 @@ mod tests {
     #[test]
     fn rejects_malformed_input() {
         for text in [
-            "", "{", "[]", "{}x", r#"{"a"}"#, r#"{"a":}"#, r#"{"a":1,}"#, r#"{"a":01}"#,
-            r#"{"a":"\x"}"#, r#"{"a":"\u12g4"}"#, r#"{"a":"unterminated}"#, r#"{a:1}"#,
-            r#"{"a":tru}"#, r#"{"a":[1,]}"#, r#"{"a":1.}"#, r#"{"é":"\"#,
+            "",
+            "{",
+            "[]",
+            "{}x",
+            r#"{"a"}"#,
+            r#"{"a":}"#,
+            r#"{"a":1,}"#,
+            r#"{"a":01}"#,
+            r#"{"a":"\x"}"#,
+            r#"{"a":"\u12g4"}"#,
+            r#"{"a":"unterminated}"#,
+            r#"{a:1}"#,
+            r#"{"a":tru}"#,
+            r#"{"a":[1,]}"#,
+            r#"{"a":1.}"#,
+            r#"{"é":"\"#,
         ] {
             assert_eq!(pairs(text), None, "{text}");
         }
@@ -338,7 +355,9 @@ mod tests {
             let theirs = serde_json::from_str::<Value>(&text);
             let lone_surrogate_or_range = theirs.as_ref().is_err_and(|error| {
                 let shown = error.to_string();
-                shown.contains("surrogate") || shown.contains("hex escape") || shown.contains("range")
+                shown.contains("surrogate")
+                    || shown.contains("hex escape")
+                    || shown.contains("range")
             });
             if !lone_surrogate_or_range {
                 assert_eq!(pairs(&text).is_some(), theirs.is_ok_and(|v| v.is_object()), "{text}");

@@ -16,15 +16,8 @@ pub enum Level {
 
 pub const LEVEL_COUNT: usize = 7;
 
-pub const ALL_LEVELS: [Level; LEVEL_COUNT] = [
-    Level::None,
-    Level::Trace,
-    Level::Debug,
-    Level::Info,
-    Level::Warn,
-    Level::Error,
-    Level::Fatal,
-];
+pub const ALL_LEVELS: [Level; LEVEL_COUNT] =
+    [Level::None, Level::Trace, Level::Debug, Level::Info, Level::Warn, Level::Error, Level::Fatal];
 
 impl Level {
     pub fn from_index(index: u8) -> Self {

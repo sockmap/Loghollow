@@ -73,7 +73,9 @@ fn positions(id: u32, bits: u64) -> [usize; 2] {
 
 pub fn contains(filter: &[u8], id: u32) -> bool {
     let bits = filter.len() as u64 * 8;
-    positions(id, bits).into_iter().all(|position| filter[position / 8] & (1 << (position % 8)) != 0)
+    positions(id, bits)
+        .into_iter()
+        .all(|position| filter[position / 8] & (1 << (position % 8)) != 0)
 }
 
 pub fn may_contain_text(filter: &[u8], lower: &str) -> bool {

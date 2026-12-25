@@ -40,7 +40,6 @@ pub struct Parsed<'a> {
     pub level: Level,
     pub message: Cow<'a, str>,
     pub fields: Vec<Field<'a>>,
-    pub yearless: bool,
 }
 
 const TIME_KEYS: [&str; 8] =
@@ -57,7 +56,6 @@ impl Parsed<'_> {
             level: self.level,
             message: own(self.message),
             fields: self.fields.into_iter().map(|(k, v)| (own(k), own(v))).collect(),
-            yearless: self.yearless,
         }
     }
 
@@ -146,7 +144,7 @@ fn from_fields<'a>(line: &'a str, fields: Vec<Field<'a>>) -> Parsed<'a> {
         .find_map(|key| lookup(&fields, &[key]).and_then(|v| Level::from_field(v)))
         .unwrap_or_default();
     let message = lookup(&fields, &MESSAGE_KEYS).cloned().unwrap_or(Cow::Borrowed(line));
-    Parsed { time, level, message, fields, yearless: false }
+    Parsed { time, level, message, fields }
 }
 
 pub fn parse_json(line: &str) -> Option<Parsed<'_>> {
@@ -330,7 +328,6 @@ pub fn parse_access(line: &str) -> Option<Parsed<'_>> {
         level: Level::from_status(code),
         message: Cow::Borrowed(&line[request_start..size_end]),
         fields,
-        yearless: false,
     })
 }
 
@@ -365,7 +362,6 @@ fn parse_timestamped(line: &str, reference: i64) -> Option<Parsed<'_>> {
         level: priority.unwrap_or(level),
         message: Cow::Borrowed(message),
         fields,
-        yearless: found.yearless,
     })
 }
 
@@ -437,12 +433,8 @@ pub fn starts_entry(line: &str, dialect: Dialect) -> bool {
 
 pub fn detect<'a>(lines: impl Iterator<Item = &'a str>, reference: i64) -> Format {
     let mut considered = 0;
-    let mut votes = [
-        (Format::Json, 0),
-        (Format::Access, 0),
-        (Format::Timestamped, 0),
-        (Format::Logfmt, 0),
-    ];
+    let mut votes =
+        [(Format::Json, 0), (Format::Access, 0), (Format::Timestamped, 0), (Format::Logfmt, 0)];
     for line in lines {
         let clean = strip_ansi(line);
         if clean.trim().is_empty() || looks_like_continuation(&clean) {
@@ -527,7 +519,10 @@ mod tests {
     #[test]
     fn generic_lines() {
         let cases = [
-            ("2025-01-02 03:04:05,678 [main] ERROR c.a.Pool - no conn (host=db1, wait=30)", Level::Error),
+            (
+                "2025-01-02 03:04:05,678 [main] ERROR c.a.Pool - no conn (host=db1, wait=30)",
+                Level::Error,
+            ),
             ("2025/01/02 03:04:05 [error] 12#0: *1 open() failed host=db1", Level::Error),
             ("[Thu Jan 02 03:04:05.1 2025] [core:crit] [pid 3] boom host=db1", Level::Fatal),
             ("<11>Jan  2 03:04:05 box app[42]: started host=db1", Level::Error),
@@ -582,9 +577,30 @@ mod tests {
     fn random_text_never_panics() {
         let mut rng = fastrand::Rng::with_seed(3);
         let pieces = [
-            "{\"", "\":", "\\", "\"", "=", " ", "[", "]", "<13>", "2025-01-02 03:04:05", "é", "🪵",
-            "\u{1b}[31m", "\u{1b}]", "\n", "ERROR", "k", "- - [10/Oct/2025:13:55:36 +0000] ", "}", "/",
-            "200", "GET", "\0", "Jan  2 03:04:05",
+            "{\"",
+            "\":",
+            "\\",
+            "\"",
+            "=",
+            " ",
+            "[",
+            "]",
+            "<13>",
+            "2025-01-02 03:04:05",
+            "é",
+            "🪵",
+            "\u{1b}[31m",
+            "\u{1b}]",
+            "\n",
+            "ERROR",
+            "k",
+            "- - [10/Oct/2025:13:55:36 +0000] ",
+            "}",
+            "/",
+            "200",
+            "GET",
+            "\0",
+            "Jan  2 03:04:05",
         ];
         for _ in 0..60_000 {
             let text: String =

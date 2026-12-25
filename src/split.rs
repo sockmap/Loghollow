@@ -67,9 +67,7 @@ impl<R: Read> Splitter<R> {
     }
 
     fn fill(&mut self) -> io::Result<()> {
-        let before = self.buffer.len();
         let read = (&mut self.source).take(READ_SIZE as u64).read_to_end(&mut self.buffer)?;
-        debug_assert_eq!(self.buffer.len(), before + read);
         self.ended = read == 0;
         Ok(())
     }
@@ -169,7 +167,8 @@ mod tests {
             .flat_map(|block| {
                 (0..block.spans.len()).map(|index| {
                     let start = block.spans[index].start as usize;
-                    let end = block.spans.get(index + 1).map_or(block.bytes.len(), |s| s.start as usize);
+                    let end =
+                        block.spans.get(index + 1).map_or(block.bytes.len(), |s| s.start as usize);
                     String::from_utf8_lossy(trim_entry(&block.bytes[start..end])).into_owned()
                 })
             })
@@ -178,9 +177,13 @@ mod tests {
 
     #[test]
     fn joins_stack_traces() {
-        let text = "2025-01-01 00:00:00 ERROR a\njava.lang.X: b\n\tat c\n\n2025-01-01 00:00:01 INFO d";
+        let text =
+            "2025-01-01 00:00:00 ERROR a\njava.lang.X: b\n\tat c\n\n2025-01-01 00:00:01 INFO d";
         let found = entries(&blocks(text.as_bytes(), Format::Timestamped));
-        assert_eq!(found, ["2025-01-01 00:00:00 ERROR a\njava.lang.X: b\n\tat c", "2025-01-01 00:00:01 INFO d"]);
+        assert_eq!(
+            found,
+            ["2025-01-01 00:00:00 ERROR a\njava.lang.X: b\n\tat c", "2025-01-01 00:00:01 INFO d"]
+        );
         let text = "boom\n  at x\nCaused by: y\n  at z\nnext\r\n";
         let found = entries(&blocks(text.as_bytes(), Format::Plain));
         assert_eq!(found, ["boom\n  at x\nCaused by: y\n  at z", "next"]);
@@ -199,7 +202,8 @@ mod tests {
         let found = blocks(&bytes, Format::Plain);
         let lengths: Vec<usize> = entries(&found).iter().map(String::len).collect();
         assert_eq!(lengths, [MAX_LINE, MAX_LINE, 10, 4]);
-        let newlines: Vec<u32> = found.iter().flat_map(|b| b.spans.iter().map(|s| s.newlines)).collect();
+        let newlines: Vec<u32> =
+            found.iter().flat_map(|b| b.spans.iter().map(|s| s.newlines)).collect();
         assert_eq!(newlines, [0, 0, 1, 1]);
     }
 

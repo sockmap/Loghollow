@@ -40,7 +40,6 @@ pub struct Columns {
 pub struct Indexed {
     pub meta: BlockMeta,
     pub segment: Vec<u8>,
-    pub yearless: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -199,13 +198,11 @@ pub fn build(block: &RawBlock, base: u64, dialect: Dialect, keep_data: bool) -> 
         ..BlockMeta::default()
     };
     columns.starts = block.spans.iter().map(|span| span.start).collect();
-    let mut yearless = false;
     for (index, span) in block.spans.iter().enumerate() {
         let text = String::from_utf8_lossy(columns.entry_bytes(&block.bytes, index));
         let parsed = parse(&text, dialect);
         collector.add_text(text.to_ascii_lowercase().as_bytes());
         collect_fields(&mut collector, &parsed);
-        yearless |= parsed.yearless;
         columns.lines.push(meta.newlines);
         columns.times.push(parsed.time.unwrap_or(UNDATED));
         columns.levels.push(parsed.level as u8);
@@ -230,7 +227,7 @@ pub fn build(block: &RawBlock, base: u64, dialect: Dialect, keep_data: bool) -> 
     let mut segment = Vec::with_capacity(HEADER_LEN + body.len());
     segment.extend_from_slice(&meta.encode());
     segment.extend(body);
-    Indexed { meta, segment, yearless }
+    Indexed { meta, segment }
 }
 
 fn collect_fields(collector: &mut Collector, parsed: &Parsed) {
@@ -461,7 +458,8 @@ mod tests {
             let mut broken = segment.clone();
             broken[at] ^= 0x10;
             let header = BlockMeta::decode(&broken[..HEADER_LEN].try_into().unwrap());
-            let body = BlockIndex::decode(&meta, &broken[HEADER_LEN..HEADER_LEN + meta.index_len()]);
+            let body =
+                BlockIndex::decode(&meta, &broken[HEADER_LEN..HEADER_LEN + meta.index_len()]);
             assert!(header.is_none() || body.is_none(), "byte {at}");
         }
     }
