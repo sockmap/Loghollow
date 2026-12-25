@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.gz binary
+*.png binary
+samples/hostile.log binary
