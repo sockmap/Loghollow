@@ -6,5 +6,8 @@ pub mod json;
 pub mod level;
 pub mod logfile;
 pub mod query;
+pub mod search;
 pub mod split;
+pub mod summary;
 pub mod timestamp;
+pub mod visible;
