@@ -1,0 +1,72 @@
+2026-01-01 00:00:00.233 [worker-6] INFO saved order for user 3726 request=db4eee3c9581597a
+2026-01-01 00:00:00.613 [worker-6] INFO saved order for user 2782 request=b17c7e5de3b7feee
+2026-01-01 00:00:00.778 [worker-5] DEBUG sent mail for user 2797 request=5f173a9cedbfdc61
+2026-01-01 00:00:00.915 [worker-5] WARN sent mail for user 2957 request=87ff886d4d170249
+2026-01-01 00:00:01.022 [worker-2] ERROR saved order for user 1466 request=c2dd9de71b006e1c
+2026-01-01 00:00:01.253 [worker-7] WARN loaded cart for user 447 request=30f61cfc489a790e
+2026-01-01 00:00:01.396 [worker-0] DEBUG sent mail for user 752 request=bc26fb7051bf3b92
+2026-01-01 00:00:01.510 [worker-2] INFO loaded cart for user 538 request=c745cd24b87c0db5
+2026-01-01 00:00:01.790 [worker-4] DEBUG saved order for user 340 request=4244743e5b78d95a
+2026-01-01 00:00:02.072 [worker-2] INFO loaded cart for user 538 request=6eead187bbee81e1
+2026-01-01 00:00:02.208 [worker-4] INFO sent mail for user 1372 request=b7a162a1bedf9b11
+2026-01-01 00:00:02.248 [worker-5] WARN saved order for user 3085 request=5101e20671498da9
+2026-01-01 00:00:02.445 [worker-1] WARN saved order for user 4753 request=47a40541074b4882
+2026-01-01 00:00:02.840 [worker-5] DEBUG read cache for user 709 request=1fd21cb7c08d5599
+2026-01-01 00:00:03.085 [worker-0] INFO read cache for user 4504 request=1b2994af79b0f170
+2026-01-01 00:00:03.162 [worker-1] INFO saved order for user 4417 request=fc248287d2c0499a
+2026-01-01 00:00:03.427 [worker-0] DEBUG read cache for user 2608 request=c9f7cc099c1692de
+2026-01-01 00:00:03.657 [worker-1] INFO read cache for user 2905 request=89feda58f954e002
+2026-01-01 00:00:03.802 [worker-0] INFO saved order for user 536 request=8c41251cc6a7732c
+2026-01-01 00:00:04.056 [worker-3] DEBUG saved order for user 1155 request=b2b4623818d731b4
+2026-01-01 00:00:04.328 [worker-3] ERROR sent mail for user 3819 request=e8ff913db2fbf7b4
+java.lang.IllegalStateException: step 870
+	at shop.Cart.load(Cart.java:870)
+	at shop.Main.run(Main.java:12)
+2026-01-01 00:00:04.504 [worker-4] DEBUG saved order for user 1932 request=9e9277568dbbadf4
+2026-01-01 00:00:04.704 [worker-6] INFO sent mail for user 2022 request=e68b14afae55f88a
+2026-01-01 00:00:04.709 [worker-3] DEBUG loaded cart for user 1475 request=0dc9e3b0c6cba3b3
+2026-01-01 00:00:04.905 [worker-7] INFO read cache for user 1671 request=4ccdc77efaad97da
+2026-01-01 00:00:05.238 [worker-1] INFO saved order for user 945 request=72a630e240c0aee4
+2026-01-01 00:00:05.594 [worker-6] INFO sent mail for user 1014 request=006b6a971d1115fc
+2026-01-01 00:00:05.945 [worker-0] ERROR loaded cart for user 1432 request=e4a88f32ed62e6d2
+2026-01-01 00:00:06.040 [worker-6] DEBUG read cache for user 3886 request=7f70e518401c8a48
+2026-01-01 00:00:06.368 [worker-0] INFO loaded cart for user 2144 request=4f78850433c84d0b
+2026-01-01 00:00:06.640 [worker-7] INFO read cache for user 4327 request=67d45ff256ec3a48
+2026-01-01 00:00:06.837 [worker-7] INFO sent mail for user 3111 request=a46c4304ee2b0d95
+2026-01-01 00:00:06.838 [worker-0] DEBUG sent mail for user 400 request=9256b7c71525ae5a
+2026-01-01 00:00:07.177 [worker-7] ERROR read cache for user 767 request=3d4e48a3394135f8
+java.lang.IllegalStateException: step 504
+	at shop.Cart.load(Cart.java:504)
+	at shop.Main.run(Main.java:12)
+2026-01-01 00:00:07.441 [worker-5] DEBUG saved order for user 4925 request=f85281d6ad6fa1b7
+2026-01-01 00:00:07.544 [worker-0] DEBUG sent mail for user 2912 request=dfd1ded1b72c33c4
+2026-01-01 00:00:07.852 [worker-0] INFO sent mail for user 1168 request=f7575628423df47c
+2026-01-01 00:00:08.102 [worker-5] INFO sent mail for user 2221 request=2733bc7e8b79abea
+2026-01-01 00:00:08.163 [worker-7] ERROR loaded cart for user 2511 request=8cf20348616fa586
+2026-01-01 00:00:08.553 [worker-1] WARN read cache for user 4377 request=faf216b6b74bb6ac
+2026-01-01 00:00:08.744 [worker-4] DEBUG saved order for user 3404 request=fade09f46e723ffa
+2026-01-01 00:00:09.036 [worker-0] ERROR sent mail for user 592 request=1d57541dbc36cd65
+java.lang.IllegalStateException: step 612
+	at shop.Cart.load(Cart.java:612)
+	at shop.Main.run(Main.java:12)
+2026-01-01 00:00:09.107 [worker-0] WARN read cache for user 4720 request=afe7de22221b6b81
+2026-01-01 00:00:09.490 [worker-7] WARN read cache for user 567 request=988cd1e4ce3e2001
+2026-01-01 00:00:09.669 [worker-7] DEBUG saved order for user 455 request=0867c7cd49b4ebd8
+2026-01-01 00:00:09.932 [worker-1] WARN sent mail for user 3169 request=1ba676bf4b968ab8
+2026-01-01 00:00:09.972 [worker-7] DEBUG sent mail for user 4111 request=c26a3e3974034dc0
+2026-01-01 00:00:09.975 [worker-0] ERROR loaded cart for user 2960 request=18025d5c1b8904e0
+2026-01-01 00:00:10.033 [worker-7] INFO loaded cart for user 335 request=8f6959d4bd3e76dd
+2026-01-01 00:00:10.199 [worker-4] INFO sent mail for user 716 request=9b2abb85de36ab02
+2026-01-01 00:00:10.293 [worker-7] INFO saved order for user 4535 request=d5b9282f7a70e50e
+2026-01-01 00:00:10.684 [worker-6] ERROR saved order for user 4742 request=19d01c24731935e3
+java.lang.IllegalStateException: step 264
+	at shop.Cart.load(Cart.java:264)
+	at shop.Main.run(Main.java:12)
+2026-01-01 00:00:10.686 [worker-3] INFO loaded cart for user 4035 request=32f572deeb8d558d
+2026-01-01 00:00:11.082 [worker-4] INFO read cache for user 148 request=308b14ed4a48a89b
+2026-01-01 00:00:11.188 [worker-5] WARN saved order for user 981 request=0e1132db117d1890
+2026-01-01 00:00:11.246 [worker-1] INFO sent mail for user 3057 request=011ce0fc175313df
+2026-01-01 00:00:11.314 [worker-5] INFO saved order for user 4757 request=b40ff1a35ce3792d
+2026-01-01 00:00:11.530 [worker-4] DEBUG read cache for user 3164 request=74d355c565afa11e
+2026-01-01 00:00:11.688 [worker-4] INFO loaded cart for user 3188 request=d468c583ede4e519
+2026-01-01 00:00:11.840 [worker-6] DEBUG loaded cart for user 2910 request=4656d6ac73885e8e
