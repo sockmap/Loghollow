@@ -1,3 +1,4 @@
+pub mod bloom;
 pub mod entry;
 pub mod json;
 pub mod level;
